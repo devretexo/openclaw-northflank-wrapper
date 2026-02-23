@@ -297,7 +297,9 @@ function requireSetupAuth(req, res, next) {
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "1mb" }));
+// Keep JSON body parsing isolated to setup APIs so proxied gateway requests
+// (for example POST /tools/invoke) are forwarded with untouched request bodies.
+app.use("/setup/api", express.json({ limit: "1mb" }));
 
 // Minimal health endpoint for Northflank.
 app.get("/setup/healthz", (_req, res) => res.json({ ok: true }));
